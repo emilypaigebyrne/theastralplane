@@ -9,6 +9,13 @@ Format for each entry:
 
 ---
 
+## Call sign search
+**What I added:** A search bar (`#aircraft-search` + Search button) that finds one specific aircraft by exact call sign, pans/zooms the map to it, opens its popup, and shows a status message (found/not found/empty input).
+**Bug?** None active with the current sample data, but a risk to watch: `matchingAircraft.callsign.trim()` assumes every aircraft has a callsign. Real flight-tracking data sometimes omits it, which would crash the search with a "Cannot read properties of undefined" error. Same category as the earlier `formatValue()` guard — worth wrapping in a safe check before hooking up a live API.
+**Fix:** —
+
+---
+
 ## Callsign filter
 **What I added:** A filter bar (`#callsign-filter` input + Apply/Clear buttons) that narrows the map down to aircraft whose callsign matches what you type.
 
