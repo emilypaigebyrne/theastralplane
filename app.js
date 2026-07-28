@@ -22,6 +22,9 @@ const refreshButton = document.getElementById("refresh-button");
 const callsignFilterEl = document.getElementById("callsign-filter");
 const applyFilterButton = document.getElementById("apply-filter-button");
 const clearFilterButton = document.getElementById("clear-filter-button");
+const aircraftSearchInput = document.getElementById("aircraft-search");
+const searchButton = document.getElementById("search-button");
+const searchMessage = document.getElementById("search-message");
 
 let markers = [];
 
@@ -108,6 +111,7 @@ function addAircraftToMap(aircraftList) {
       renderAircraftDetails(aircraft);
     });
 
+    marker.aircraft = aircraft;
     markers.push(marker);
   });
 
@@ -164,3 +168,31 @@ clearFilterButton.addEventListener("click", () => {
 });
 
 loadSampleData();
+searchButton.addEventListener("click", () => {
+  const searchText = aircraftSearchInput.value.trim().toUpperCase();
+
+  if (!searchText) {
+    searchMessage.textContent = "Please enter a call sign.";
+    return;
+  }
+
+  const matchingAircraft = allAircraft.find(
+  aircraft => aircraft.callsign.trim().toUpperCase() === searchText
+);
+
+if (!matchingAircraft) {
+  searchMessage.textContent = `No aircraft found for ${searchText}.`;
+  return;
+}
+
+searchMessage.textContent = `Found ${matchingAircraft.callsign}!`;
+renderAircraftDetails(matchingAircraft);
+const matchingMarker = markers.find(
+  marker => marker.aircraft === matchingAircraft
+);
+
+if (matchingMarker) {
+  map.setView(matchingMarker.getLatLng(), 8);
+  matchingMarker.openPopup();
+}
+});
