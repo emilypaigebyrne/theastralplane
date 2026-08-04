@@ -16,6 +16,7 @@ const planeIcon = L.divIcon({
 });
 
 const aircraftCountEl = document.getElementById("aircraft-count");
+const refreshMessage = document.getElementById("refresh-message");
 const lastRefreshEl = document.getElementById("last-refresh");
 const aircraftDetailsEl = document.getElementById("aircraft-details");
 const refreshButton = document.getElementById("refresh-button");
@@ -25,6 +26,7 @@ const clearFilterButton = document.getElementById("clear-filter-button");
 const aircraftSearchInput = document.getElementById("aircraft-search");
 const searchButton = document.getElementById("search-button");
 const searchMessage = document.getElementById("search-message");
+const refreshInterval = 30000;
 
 let markers = [];
 
@@ -124,6 +126,10 @@ refreshButton.addEventListener("click", () => {
 });
 
 async function loadSampleData() {
+  refreshButton.disabled = true;
+  refreshButton.textContent = "Loading...";
+  
+
   try {
     const response = await fetch("./data/sample-aircraft.json");
 
@@ -136,13 +142,16 @@ async function loadSampleData() {
     allAircraft = aircraftList;
 
     addAircraftToMap(allAircraft);
+    refreshMessage.textContent = "";
   } catch (error) {
-    console.error("Failed to load aircraft data:", error);
-    aircraftDetailsEl.innerHTML = `
-      <p style="color: red;">
-        Could not load aircraft data. Check the console for details.
-      </p>
-    `;
+    console.warn("Failed to refresh aircraft data:", error);
+    refreshMessage.textContent =
+      "Refresh failed — showing the last successfully loaded aircraft data.";
+  } finally {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    refreshButton.disabled = false;
+    refreshButton.textContent = "Refresh Aircraft";
   }
 }
 
@@ -168,6 +177,7 @@ clearFilterButton.addEventListener("click", () => {
 });
 
 loadSampleData();
+setInterval(loadSampleData, refreshInterval);
 searchButton.addEventListener("click", () => {
   const searchText = aircraftSearchInput.value.trim().toUpperCase();
 

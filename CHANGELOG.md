@@ -9,6 +9,27 @@ Format for each entry:
 
 ---
 
+## Auto-refresh
+**What I added:** Aircraft data now auto-refreshes every 30 seconds (`setInterval(loadSampleData, refreshInterval)`), plus a `#refresh-message` status line and a disabled/"Loading..." state on the Refresh button while a fetch is in flight.
+
+**Bug 1:** A stray extra `}` sat between the `catch` block and `finally` in `loadSampleData()` → syntax error → the entire script failed to load (blank map, no markers, nothing worked).
+**Fix:** Removed the extra brace so `try { } catch { } finally { }` is structured correctly.
+
+**Bug 2:** `<p id="refresh-message">` was placed *inside* the `<button>` element in `index.html`. Buttons can only contain inline content, not block elements like `<p>` — browsers silently restructure invalid markup like this, which breaks the button.
+**Fix:** Moved `#refresh-message` outside the `<button>`, as a sibling element.
+
+**Bug 3:** `refreshMessage.textContent` was only ever set on failure, never cleared on success — so once one refresh failed, the error message would stay on screen forever, even after later refreshes succeeded.
+**Fix:** Clear `refreshMessage.textContent` at the end of a successful fetch.
+
+---
+
+## Call sign search
+**What I added:** A search bar (`#aircraft-search` + Search button) that finds one specific aircraft by exact call sign, pans/zooms the map to it, opens its popup, and shows a status message (found/not found/empty input).
+**Bug?** None active with the current sample data, but a risk to watch: `matchingAircraft.callsign.trim()` assumes every aircraft has a callsign. Real flight-tracking data sometimes omits it, which would crash the search with a "Cannot read properties of undefined" error. Same category as the earlier `formatValue()` guard — worth wrapping in a safe check before hooking up a live API.
+**Fix:** —
+
+---
+
 ## Callsign filter
 **What I added:** A filter bar (`#callsign-filter` input + Apply/Clear buttons) that narrows the map down to aircraft whose callsign matches what you type.
 
